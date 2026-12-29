@@ -1,69 +1,10 @@
 // =========================================================================
-// ZONA DE DATOS: ACÁ AGREGÁS, MODIFICÁS O BORRÁS TUS AUTOS
-// ============================================================= ============
-const autos = [
-  {
-    marca: "Toyota",
-    modelo: "Corolla XEI",
-    anio: 2022,
-    kilometros: "38.000 km",
-    combustible: "Nafta",
-    transmision: "Automática CVT",
-    color: "Blanco Perlado",
-    descripcion: "Excelente estado, único dueño. Todos los servicios oficiales realizados en tiempo y forma. Cubiertas al 80%, listo para transferir.",
-    fotos: [
-      "https://http2.mlstatic.com/D_NQ_NP_955732-MLA110954797145_042026-O.webp",
-      "https://http2.mlstatic.com/D_NQ_NP_688397-MLA121368255575_112026-O.webp",
-      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT37acjPSmx74eHLB1Q-1FXXQz8IalBC88cmwZKp7RyENQaZI3vw9iRXK4&s=10"
-    ]
-  },
-  {
-    marca: "Ferrary",
-    modelo: "F1MB",
-    anio: 2027,
-    kilometros: "0 km",
-    combustible: "Nafta",
-    transmision: "Automática CVT",
-    color: "rojo y blanco",
-    descripcion: "regalado por conductor de formula 1",
-    fotos: [
-      "https://m.media-amazon.com/images/I/61IvNh-iOeL._AC_UF350,350_QL80_.jpg",
-      "https://acdn-us.mitiendanube.com/stores/003/008/229/products/diseno-sin-titulo-2025-12-15t190443-052-27246d2fd3f95aba2c17658363493104-1024-1024.webp",
-      "https://images.unsplash.com/photo-1654442596102-bd84e56bcc2c?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
-    ]
-  },
-  {
-    marca: "bmw",
-    modelo: "serie 3",
-    anio: 2026,
-    kilometros: "0 km",
-    combustible: "Nafta",
-    transmision: "Automática CVT",
-    color: "gris",
-    descripcion: " ",
-    fotos: [
-      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRycpqGnHRH0FWqTRq78k0lbaIgOb23NSTHRmrvGOl_9NtjovPR-KiwU5o&s=10",
-      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRarzNKrl-RpzWa-nmdI-0zqu3cBtVaU46tnFRASjh0HXhg87nKepN6-CQ&s=10",
-      "https://assets.motordil.com/cdn-cgi/image/width=1920,quality=75,format=auto/compressed/6b1df197646e58b5f2663a94/6c6bcf54-5498-4360-a0b3-101ca7e83b85"
-    ]
-  },
-  {
-    marca: "F1MB",
-    modelo: "CARP",
-    anio: 2026,
-    kilometros: "10.000 km",
-    combustible: "GNC",
-    transmision: "manual",
-    color: "azul",
-    descripcion: "auto usado para llevar a la seleccion argentina.",
-    fotos: [
-      "https://media.istockphoto.com/id/498316477/es/foto/blue-coche-deportivo-de-lujo.jpg?s=612x612&w=0&k=20&c=4Wzn4cplvMr6PXvkkLxYFA62TKXk_5I5skGSP-aWTk0=",
-      "https://http2.mlstatic.com/D_NQ_NP_688397-MLA121368255575_112026-O.webp",
-      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT37acjPSmx74eHLB1Q-1FXXQz8IalBC88cmwZKp7RyENQaZI3vw9iRXK4&s=10"
-    ]
-  }
-];
+// CONEXIÓN A SUPABASE
 // =========================================================================
+const SUPABASE_URL = "https://weuzgnpuhiaakgarktrp.supabase.co";
+const SUPABASE_ANON_KEY = "TU_ANON_PUBLIC_KEY"; // Settings > API > anon public
+
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const contenedorCatalogo = document.getElementById("catalogo");
 const vistaDetalle = document.getElementById("vista-detalle");
@@ -76,13 +17,87 @@ const selectCombustible = document.getElementById("filtro-combustible");
 const selectTransmision = document.getElementById("filtro-transmision");
 const btnLimpiar = document.getElementById("btn-limpiar");
 
-// Carga automáticamente las Marcas y Años que existen en tu lista de autos
+let autos = [];
+
+function parsearFotosAdicionales(raw) {
+  if (!raw) return [];
+  if (Array.isArray(raw)) return raw.filter(Boolean);
+  if (typeof raw === "string") {
+    const limpio = raw.trim();
+    if (!limpio) return [];
+    try {
+      const parsed = JSON.parse(limpio);
+      return Array.isArray(parsed) ? parsed.filter(Boolean) : [limpio];
+    } catch {
+      return limpio.split(",").map(s => s.trim()).filter(Boolean);
+    }
+  }
+  return [];
+}
+
+function normalizarAuto(fila) {
+  const extras = parsearFotosAdicionales(fila.fotos_adicionales);
+  const fotos = [];
+  if (fila.foto_principal) fotos.push(fila.foto_principal);
+  extras.forEach(url => {
+    if (!fotos.includes(url)) fotos.push(url);
+  });
+
+  const kmNum = Number(fila.kilometraje);
+  const kilometrosTexto = Number.isFinite(kmNum)
+    ? `${kmNum.toLocaleString("es-AR")} km`
+    : (fila.kilometraje || "Consultar");
+
+  return {
+    id: fila.id,
+    titulo: (fila.titulo || "").trim(),
+    marca: (fila.marca || "").trim(),
+    modelo: (fila.modelo || "").trim(),
+    anio: fila.anio ?? "",
+    precio: fila.precio ?? null,
+    moneda: (fila.moneda || "").trim(),
+    kilometraje: kilometrosTexto,
+    combustible: (fila.combustible || "").trim(),
+    transmision: (fila.transmision || "").trim(),
+    tipo: (fila.tipo || "").trim(),
+    color: (fila.color || "").trim(),
+    estado: (fila.estado || "").trim(),
+    descripcion: (fila.descripcion || "").trim(),
+    fotos: fotos.length ? fotos : ["https://via.placeholder.com/600x400?text=Sin+foto"],
+    creado_en: fila.creado_en
+  };
+}
+
+async function cargarAutosDesdeSupabase() {
+  contenedorCatalogo.innerHTML = '<div class="sin-resultados">Cargando autos...</div>';
+
+  const { data, error } = await supabaseClient
+    .from("autos")
+    .select(
+      "id, titulo, marca, modelo, anio, precio, moneda, kilometraje, combustible, transmision, tipo, color, estado, descripcion, foto_principal, fotos_adicionales, creado_en"
+    )
+    .order("creado_en", { ascending: false });
+
+  if (error) {
+    console.error("Error al cargar autos desde Supabase:", error);
+    contenedorCatalogo.innerHTML = '<div class="sin-resultados">No se pudieron cargar los autos.</div>';
+    return;
+  }
+
+  autos = (data || []).map(normalizarAuto);
+  cargarOpcionesFiltros();
+  mostrarCatalogo(autos);
+}
+
 // Función auxiliar para evitar duplicados por mayúsculas o espacios
 function obtenerUnicos(listaAutos, propiedad) {
   const mapaUnicos = new Map();
 
   listaAutos.forEach(auto => {
-    const valorOriginal = auto[propiedad].toString().trim();
+    const raw = auto[propiedad];
+    if (raw === null || raw === undefined) return;
+    const valorOriginal = raw.toString().trim();
+    if (!valorOriginal) return;
     const claveNormalizada = valorOriginal.toLowerCase();
 
     if (!mapaUnicos.has(claveNormalizada)) {
@@ -93,9 +108,19 @@ function obtenerUnicos(listaAutos, propiedad) {
   return Array.from(mapaUnicos.values());
 }
 
+function resetearSelect(selectEl, textoPrimeraOpcion) {
+  if (!selectEl) return;
+  selectEl.innerHTML = `<option value="">${textoPrimeraOpcion}</option>`;
+}
+
 // Carga automáticamente Marca, Año, Combustible y Transmisión sin repetir
 function cargarOpcionesFiltros() {
-  const marcas = obtenerUnicos(autos, "marca").sort();
+  resetearSelect(selectMarca, "Todas las marcas");
+  resetearSelect(selectAnio, "Todos los años");
+  resetearSelect(selectCombustible, "Todos los combustibles");
+  resetearSelect(selectTransmision, "Todas las transmisiones");
+
+  const marcas = obtenerUnicos(autos, "marca").sort((a, b) => a.localeCompare(b, "es"));
   marcas.forEach(marca => {
     const opcion = document.createElement("option");
     opcion.value = marca.toLowerCase();
@@ -103,7 +128,7 @@ function cargarOpcionesFiltros() {
     selectMarca.appendChild(opcion);
   });
 
-  const anios = obtenerUnicos(autos, "anio").sort((a, b) => b - a);
+  const anios = obtenerUnicos(autos, "anio").sort((a, b) => Number(b) - Number(a));
   anios.forEach(anio => {
     const opcion = document.createElement("option");
     opcion.value = anio;
@@ -111,7 +136,7 @@ function cargarOpcionesFiltros() {
     selectAnio.appendChild(opcion);
   });
 
-  const combustibles = obtenerUnicos(autos, "combustible").sort();
+  const combustibles = obtenerUnicos(autos, "combustible").sort((a, b) => a.localeCompare(b, "es"));
   combustibles.forEach(comb => {
     const opcion = document.createElement("option");
     opcion.value = comb.toLowerCase();
@@ -119,13 +144,20 @@ function cargarOpcionesFiltros() {
     selectCombustible.appendChild(opcion);
   });
 
-  const transmisiones = obtenerUnicos(autos, "transmision").sort();
+  const transmisiones = obtenerUnicos(autos, "transmision").sort((a, b) => a.localeCompare(b, "es"));
   transmisiones.forEach(trans => {
     const opcion = document.createElement("option");
     opcion.value = trans.toLowerCase();
     opcion.textContent = trans;
     selectTransmision.appendChild(opcion);
   });
+}
+
+function formatearPrecio(auto) {
+  if (auto.precio === null || auto.precio === undefined || auto.precio === "") return "";
+  const num = Number(auto.precio);
+  const monto = Number.isFinite(num) ? num.toLocaleString("es-AR") : auto.precio;
+  return auto.moneda ? `${auto.moneda} ${monto}` : `${monto}`;
 }
 
 // Muestra las tarjetas en la pantalla principal
@@ -136,17 +168,20 @@ function mostrarCatalogo(lista) {
     return;
   }
 
-  lista.forEach((auto) => {
-    const indiceReal = autos.indexOf(auto);
+  lista.forEach(auto => {
     const tarjeta = document.createElement("div");
     tarjeta.className = "tarjeta-auto";
-    tarjeta.onclick = () => abrirDetalle(indiceReal);
+    tarjeta.onclick = () => abrirDetalle(auto.id);
+
+    const nombreTarjeta = auto.titulo || `${auto.marca} ${auto.modelo}`.trim();
+    const precioTexto = formatearPrecio(auto);
 
     tarjeta.innerHTML = `
-      <img src="${auto.fotos[0]}" alt="${auto.marca} ${auto.modelo}">
+      <img src="${auto.fotos[0]}" alt="${nombreTarjeta}">
       <div class="tarjeta-info">
-        <h3>${auto.marca} ${auto.modelo}</h3>
-        <div class="subtitulo">${auto.anio} • ${auto.kilometros} • ${auto.combustible}</div>
+        <h3>${nombreTarjeta}</h3>
+        <div class="subtitulo">${auto.anio} • ${auto.kilometraje} • ${auto.combustible}</div>
+        ${precioTexto ? `<div class="precio">${precioTexto}</div>` : ""}
         <button type="button" class="botonTarjeta">ver descripcion del auto</button>
       </div>
     `;
@@ -155,23 +190,42 @@ function mostrarCatalogo(lista) {
 }
 
 // Abre la vista dividida (Izquierda fotos, Derecha datos)
-function abrirDetalle(indice) {
-  document.getElementById("buscadorCatalogo").style.display = "none";
-  const auto = autos[indice];
-  document.getElementById("detalle-titulo").textContent = `${auto.marca} ${auto.modelo} (${auto.anio})`;
-  document.getElementById("detalle-descripcion").textContent = auto.descripcion;
+function abrirDetalle(id) {
+  const auto = autos.find(item => item.id === id);
+  if (!auto) return;
+
+  const buscadorEl = document.getElementById("buscadorCatalogo");
+  if (buscadorEl) buscadorEl.style.display = "none";
+
+  const encabezado = auto.titulo || `${auto.marca} ${auto.modelo}`.trim();
+  const tituloDetalle = `${encabezado}${auto.anio ? ` (${auto.anio})` : ""}`;
+  const precioTexto = formatearPrecio(auto);
+
+  document.getElementById("detalle-titulo").textContent = tituloDetalle;
+
+  const elPrecio = document.getElementById("detalle-precio");
+  if (elPrecio) elPrecio.textContent = precioTexto;
+
+  document.getElementById("detalle-descripcion").textContent = auto.descripcion || "Sin descripción.";
   document.getElementById("detalle-specs").innerHTML = `
-    <li><span>Año:</span> <span>${auto.anio}</span></li>
-    <li><span>Kilometraje:</span> <span>${auto.kilometros}</span></li>
-    <li><span>Combustible:</span> <span>${auto.combustible}</span></li>
-    <li><span>Transmisión:</span> <span>${auto.transmision}</span></li>
-    <li><span>Color:</span> <span>${auto.color}</span></li>
+    <li><span>Marca:</span> <span>${auto.marca || "-"}</span></li>
+    <li><span>Modelo:</span> <span>${auto.modelo || "-"}</span></li>
+    <li><span>Año:</span> <span>${auto.anio || "-"}</span></li>
+    <li><span>Kilometraje:</span> <span>${auto.kilometraje}</span></li>
+    <li><span>Combustible:</span> <span>${auto.combustible || "-"}</span></li>
+    <li><span>Transmisión:</span> <span>${auto.transmision || "-"}</span></li>
+    <li><span>Tipo:</span> <span>${auto.tipo || "-"}</span></li>
+    <li><span>Color:</span> <span>${auto.color || "-"}</span></li>
+    <li><span>Estado:</span> <span>${auto.estado || "-"}</span></li>
   `;
+
   const numero = "5492494000000";
-const titulo = document.getElementById("detalle-titulo").textContent.trim();
-const precio = document.getElementById("detalle-precio").textContent.trim();
-const mensaje = `Hola! Quería consultar por ${titulo}${precio ? ` (${precio})` : ""}.`;
-document.getElementById("btn-wsp").href = `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`;
+  const mensaje = `Hola! Quería consultar por ${tituloDetalle}${precioTexto ? ` (${precioTexto})` : ""}.`;
+  const btnWsp = document.getElementById("btn-wsp");
+  if (btnWsp) {
+    btnWsp.href = `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`;
+  }
+
   const fotoGrande = document.getElementById("detalle-foto-grande");
   const contenedorMiniaturas = document.getElementById("detalle-miniaturas");
   fotoGrande.src = auto.fotos[0];
@@ -196,7 +250,8 @@ document.getElementById("btn-wsp").href = `https://wa.me/${numero}?text=${encode
 
 // Vuelve al catálogo
 function cerrarDetalle() {
-  document.getElementById("buscadorCatalogo").style.display = "";
+  const buscadorEl = document.getElementById("buscadorCatalogo");
+  if (buscadorEl) buscadorEl.style.display = "";
   vistaDetalle.style.display = "none";
   contenedorCatalogo.style.display = "grid";
 }
@@ -212,22 +267,22 @@ function filtrarAutos() {
   cerrarDetalle();
 
   const filtrados = autos.filter(auto => {
-    const coincideTexto = 
+    const coincideTexto =
+      auto.titulo.toLowerCase().includes(texto) ||
       auto.marca.toLowerCase().includes(texto) ||
       auto.modelo.toLowerCase().includes(texto) ||
       auto.color.toLowerCase().includes(texto);
 
-    const coincideMarca = marca === "" || auto.marca.trim().toLowerCase() === marca;
+    const coincideMarca = marca === "" || auto.marca.toLowerCase() === marca;
     const coincideAnio = anio === "" || auto.anio.toString().trim() === anio;
-    const coincideCombustible = combustible === "" || auto.combustible.trim().toLowerCase() === combustible;
-    const coincideTransmision = transmision === "" || auto.transmision.trim().toLowerCase() === transmision;
+    const coincideCombustible = combustible === "" || auto.combustible.toLowerCase() === combustible;
+    const coincideTransmision = transmision === "" || auto.transmision.toLowerCase() === transmision;
 
     return coincideTexto && coincideMarca && coincideAnio && coincideCombustible && coincideTransmision;
   });
 
   mostrarCatalogo(filtrados);
 }
-
 
 // Eventos de escucha para todos los filtros
 inputBuscador.addEventListener("input", filtrarAutos);
@@ -246,18 +301,14 @@ btnLimpiar.addEventListener("click", () => {
   filtrarAutos();
 });
 
-// Iniciar página
-cargarOpcionesFiltros();
-mostrarCatalogo(autos);
-//boton whattsapp
+// Botón WhatsApp general
 document.addEventListener("DOMContentLoaded", () => {
-  // Reemplazá con tu número (código de país + código de área sin 0 + número sin 15)
-  // Ejemplo para Argentina: 549 + 11 + 12345678
   const telefono = "5491112345678";
   const mensaje = "Hola, vengo desde la página web y quiero hacer una consulta.";
-
   const btnWhatsapp = document.getElementById("btn-whatsapp");
-  const url = `https://wa.me{telefono}?text=${encodeURIComponent(mensaje)}`;
+  if (btnWhatsapp) {
+    btnWhatsapp.href = `https://wa.me/${telefono}?text=${encodeURIComponent(mensaje)}`;
+  }
 
-  btnWhatsapp.href = url;
+  cargarAutosDesdeSupabase();
 });
