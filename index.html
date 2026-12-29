@@ -8,12 +8,12 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 <body> 
- <div class="logotipos">
-      <img src="https://dbmmotos.com.ar/static/media/dbmred.32644aaa16df1af09c33eaf8fde8f9b0.svg">
-    </div>
+  <div class="logotipos">
+    <img src="https://dbmmotos.com.ar/static/media/dbmred.32644aaa16df1af09c33eaf8fde8f9b0.svg" alt="Logo Concesionaria F1MB">
+  </div>
   <main>
     <!-- Pantalla 1: Catálogo de autos -->
-      <div id="buscadorCatalogo" class="buscador-contenedor">
+    <div id="buscadorCatalogo" class="buscador-contenedor">
       <input type="text" id="buscador" placeholder="Buscar modelo o color...">
 
       <select id="filtro-marca">
@@ -55,40 +55,39 @@
       </div>
     </div>
   </main>
+
   <footer class="pieDePagina">
     <div class="logotiposPiePag">
-      <img src="https://dbmmotos.com.ar/static/media/dbmred.32644aaa16df1af09c33eaf8fde8f9b0.svg">
+      <img src="https://dbmmotos.com.ar/static/media/dbmred.32644aaa16df1af09c33eaf8fde8f9b0.svg" alt="Logo Concesionaria F1MB">
     </div>
     <section class="redes-sociales">
-  <h3>SEGUINOS</h3>
-  <div class="iconos-redes">
-    <!-- Facebook -->
-    <a href="https://www.facebook.com/TU_USUARIO" target="_blank" aria-label="Facebook">
-      <i class="fa-brands fa-facebook-f"></i>
-    </a>
-
-    <!-- Instagram -->
-    <a href="https://www.instagram.com/TU_USUARIO" target="_blank" aria-label="Instagram">
-      <i class="fa-brands fa-instagram"></i>
-    </a>
-
-    <!-- WhatsApp -->
-    <a href="https://wa.me/5491112345678?text=Hola,%20te%20escribo%20desde%20la%20web" target="_blank" aria-label="WhatsApp">
-      <i class="fa-brands fa-whatsapp"></i>
-    </a>
-  </div>
-</section>
+      <h3>SEGUINOS</h3>
+      <div class="iconos-redes">
+        <a href="https://www.facebook.com/TU_USUARIO" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+          <i class="fa-brands fa-facebook-f"></i>
+        </a>
+        <a href="https://www.instagram.com/TU_USUARIO" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+          <i class="fa-brands fa-instagram"></i>
+        </a>
+        <a href="https://wa.me/5492494000000?text=Hola,%20te%20escribo%20desde%20la%20web" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+          <i class="fa-brands fa-whatsapp"></i>
+        </a>
+      </div>
+    </section>
     <p><strong>Concesionaria F1MB</strong></p>
-    <p>Direccion: av.Matheu 290</p>
-    <p>Telefono: 2494000000</p>
+    <p>Dirección: Av. Matheu 290</p>
+    <p>Teléfono: 2494000000</p>
     <p>Gmail: fedeCrack@gmail.com</p>
   </footer>
-  <script src="app.js"></script>
-  <a id="btn-whatsapp" class="whatsapp-float" href="#" target="_blank" rel="noopener noreferrer" aria-label="Contactar por WhatsApp">
-  <svg viewBox="0 0 32 32" class="whatsapp-icon" aria-hidden="true">
-    <path d="M16.004 3.2c-7.06 0-12.8 5.74-12.8 12.8 0 2.256.59 4.46 1.71 6.404L3.1 28.8l6.564-1.722A12.74 12.74 0 0 0 16.004 28.8c7.06 0 12.8-5.74 12.8-12.8s-5.74-12.8-12.8-12.8zm0 23.436a10.6 10.6 0 0 1-5.406-1.48l-.388-.23-3.896 1.022 1.04-3.798-.252-.402a10.61 10.61 0 0 1-1.628-5.648c0-5.864 4.77-10.636 10.636-10.636 2.842 0 5.512 1.108 7.52 3.116a10.568 10.568 0 0 1 3.114 7.52c0 5.866-4.772 10.636-10.636 10.636zm5.834-7.966c-.32-.16-1.892-.934-2.186-1.04-.294-.108-.508-.16-.72.16-.214.32-.826 1.04-1.014 1.254-.186.214-.374.24-.694.08-.32-.16-1.35-.498-2.572-1.588-.95-.848-1.592-1.896-1.778-2.216-.186-.32-.02-.494.14-.654.144-.144.32-.374.48-.56.16-.186.214-.32.32-.534.108-.214.054-.4-.026-.56-.08-.16-.72-1.734-.986-2.374-.26-.624-.524-.54-.72-.55l-.614-.01c-.214 0-.56.08-.854.4-.294.32-1.12 1.094-1.12 2.668s1.146 3.094 1.306 3.308c.16.214 2.256 3.444 5.466 4.83.764.33 1.36.526 1.824.674.766.244 1.464.21 2.016.128.616-.092 1.892-.774 2.158-1.52.266-.748.266-1.388.186-1.52-.08-.134-.294-.214-.614-.374z"/>
-  </svg>
-</a>
 
+  <!-- SDK de Supabase ANTES de app.js -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+
+  <a id="btn-whatsapp" class="whatsapp-float" href="#" target="_blank" rel="noopener noreferrer" aria-label="Contactar por WhatsApp">
+    <svg viewBox="0 0 32 32" class="whatsapp-icon" aria-hidden="true">
+      <path d="M16.004 3.2c-7.06 0-12.8 5.74-12.8 12.8 0 2.256.59 4.46 1.71 6.404L3.1 28.8l6.564-1.722A12.74 12.74 0 0 0 16.004 28.8c7.06 0 12.8-5.74 12.8-12.8s-5.74-12.8-12.8-12.8zm0 23.436a10.6 10.6 0 0 1-5.406-1.48l-.388-.23-3.896 1.022 1.04-3.798-.252-.402a10.61 10.61 0 0 1-1.628-5.648c0-5.864 4.77-10.636 10.636-10.636 2.842 0 5.512 1.108 7.52 3.116a10.568 10.568 0 0 1 3.114 7.52c0 5.866-4.772 10.636-10.636 10.636zm5.834-7.966c-.32-.16-1.892-.934-2.186-1.04-.294-.108-.508-.16-.72.16-.214.32-.826 1.04-1.014 1.254-.186.214-.374.24-.694.08-.32-.16-1.35-.498-2.572-1.588-.95-.848-1.592-1.896-1.778-2.216-.186-.32-.02-.494.14-.654.144-.144.32-.374.48-.56.16-.186.214-.32.32-.534.108-.214.054-.4-.026-.56-.08-.16-.72-1.734-.986-2.374-.26-.624-.524-.54-.72-.55l-.614-.01c-.214 0-.56.08-.854.4-.294.32-1.12 1.094-1.12 2.668s1.146 3.094 1.306 3.308c.16.214 2.256 3.444 5.466 4.83.764.33 1.36.526 1.824.674.766.244 1.464.21 2.016.128.616-.092 1.892-.774 2.158-1.52.266-.748.266-1.388.186-1.52-.08-.134-.294-.214-.614-.374z"/>
+    </svg>
+  </a>
 </body>
 </html>
