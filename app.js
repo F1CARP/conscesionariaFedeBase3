@@ -213,9 +213,7 @@ function abrirDetalle(id) {
     <li><span>Kilometraje:</span> <span>${auto.kilometraje}</span></li>
     <li><span>Combustible:</span> <span>${auto.combustible || "-"}</span></li>
     <li><span>Transmisión:</span> <span>${auto.transmision || "-"}</span></li>
-    <li><span>Tipo:</span> <span>${auto.tipo || "-"}</span></li>
     <li><span>Color:</span> <span>${auto.color || "-"}</span></li>
-    <li><span>Estado:</span> <span>${auto.estado || "-"}</span></li>
   `;
 
   const numero = "5492494000000";
