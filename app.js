@@ -2,7 +2,7 @@
 // CONEXIÓN A SUPABASE
 // =========================================================================
 const SUPABASE_URL = "https://weuzgnpuhiaakgarktrp.supabase.co";
-const SUPABASE_ANON_KEY = "TU_ANON_PUBLIC_KEY"; // Settings > API > anon public
+const SUPABASE_ANON_KEY = "sb_publishable_mCbypt-gplRKZRsg23sARQ_v0oOOIlr"; // Settings > API > anon public
 
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
