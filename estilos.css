@@ -210,7 +210,7 @@ main {
 .detalle-precio {
   font-size: 22px;
   font-weight: bold;
-  color: #d62828; /* o #27ae60 si preferís verde */
+  color: green;
   margin: 0;
   white-space: nowrap;
 }
