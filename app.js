@@ -74,9 +74,8 @@ async function cargarAutosDesdeSupabase() {
   const { data, error } = await supabaseClient
     .from("autos")
     .select(
-      "id, titulo, marca, modelo, anio, precio, moneda, kilometraje, combustible, transmision, tipo, color, estado, descripcion, foto_principal, fotos_adicionales, creado_en"
-    )
-    .order("creado_en", { ascending: false });
+      "id, titulo, marca, modelo, anio, precio, moneda, kilometraje, combustible, transmision, tipo, color, estado, descripcion, foto_principal, fotos_adicionales"
+    );
 
   if (error) {
     console.error("Error al cargar autos desde Supabase:", error);
