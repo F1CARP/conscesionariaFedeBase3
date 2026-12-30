@@ -1,5 +1,5 @@
 // =========================================================================
-// CONEXIÓN A SUPABASE
+// CONEXIÓN A SUPABASE 
 // =========================================================================
 const SUPABASE_URL = "https://weuzgnpuhiaakgarktrp.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_mCbypt-gplRKZRsg23sARQ_v0oOOIlr"; // Settings > API > anon public
