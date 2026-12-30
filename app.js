@@ -64,7 +64,7 @@ function normalizarAuto(fila) {
     estado: (fila.estado || "").trim(),
     descripcion: (fila.descripcion || "").trim(),
     fotos: fotos.length ? fotos : ["https://via.placeholder.com/600x400?text=Sin+foto"],
-    creado_en: fila.creado_en
+    creado_at: fila.creado_at
   };
 }
 
@@ -75,7 +75,8 @@ async function cargarAutosDesdeSupabase() {
     .from("autos")
     .select(
       "id, titulo, marca, modelo, anio, precio, moneda, kilometraje, combustible, transmision, tipo, color, estado, descripcion, foto_principal, fotos_adicionales"
-    );
+    )
+    .order("id",{ascending: false});
 
   if (error) {
     console.error("Error al cargar autos desde Supabase:", error);
@@ -83,7 +84,7 @@ async function cargarAutosDesdeSupabase() {
     return;
   }
 
-  autos = (data || []).map(normalizarAuto);
+  autos = (data || []).map(normalizarAuto).sort((a, b) => Number(b.id) - Numer(a.id));
   cargarOpcionesFiltros();
   mostrarCatalogo(autos);
 }
