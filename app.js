@@ -84,7 +84,7 @@ async function cargarAutosDesdeSupabase() {
     return;
   }
 
-  autos = (data || []).map(normalizarAuto).sort((a, b) => Number(b.id) - Numer(a.id));
+  autos = (data || []).map(normalizarAuto).sort((a, b) => Number(b.id) - Number(a.id));
   cargarOpcionesFiltros();
   mostrarCatalogo(autos);
 }
